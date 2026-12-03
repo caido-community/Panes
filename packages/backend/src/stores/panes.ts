@@ -89,7 +89,7 @@ class CombinedPanesStore {
       }
     } catch (err) {
       // Log error for debugging but continue with default data
-      console.warn(
+      requireSDK().console.warn(
         `Failed to load global panes from ${filePath}:`,
         err instanceof Error ? err.message : String(err),
       );
@@ -117,7 +117,7 @@ class CombinedPanesStore {
       }
     } catch (err) {
       // Log error for debugging but continue with default data
-      console.warn(
+      requireSDK().console.warn(
         `Failed to load project panes from ${filePath}:`,
         err instanceof Error ? err.message : String(err),
       );

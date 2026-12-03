@@ -29,8 +29,8 @@ const totalCount = computed(() => panes.value.length);
       <template #content>
         <div class="flex justify-between items-center p-4 gap-4">
           <div class="flex-1">
-            <h3 class="text-lg font-semibold">Panes Dashboard</h3>
-            <p class="text-sm text-surface-300">
+            <h3 class="text-heading font-bold">Panes Dashboard</h3>
+            <p class="text-caption text-fg-default">
               {{ enabledCount }} of {{ totalCount }} panes enabled
             </p>
           </div>
@@ -53,7 +53,7 @@ const totalCount = computed(() => panes.value.length);
       pt:content:class="h-full flex flex-col"
     >
       <template #content>
-        <PanesTable v-if="hasPanes" :search="search" />
+        <PanesTable v-if="hasPanes" />
         <EmptyState
           v-else
           title="No panes created yet"

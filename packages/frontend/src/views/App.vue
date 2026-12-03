@@ -59,7 +59,7 @@ const component = computed(() => {
   <div class="h-full flex flex-col gap-1">
     <MenuBar :model="items" class="h-12 gap-2">
       <template #start>
-        <div class="px-2 font-bold text-gray-300">Panes</div>
+        <div class="px-2 font-bold text-fg-default">Panes</div>
       </template>
 
       <template #item="{ item }">

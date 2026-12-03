@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import {
   codeFolding as codeFoldingExtension,
-  defaultHighlightStyle,
   foldGutter,
   syntaxHighlighting,
 } from "@codemirror/language";
 import { highlightSelectionMatches, searchKeymap } from "@codemirror/search";
 import { EditorState, type Extension } from "@codemirror/state";
-import { oneDark } from "@codemirror/theme-one-dark";
 import {
   EditorView,
   highlightActiveLine,
@@ -21,13 +19,16 @@ import { httpBodyFold, httpBodyHighlight } from "./http";
 import { getLanguageSupport } from "./languages";
 import { SearchExt } from "./search";
 
-const props = defineProps<{
-  content: string;
-  language: string;
-  lineNumbers: boolean;
-  codeFolding: boolean;
-  highlightWhitespace: boolean;
-}>();
+import { tokenHighlightStyle } from "@/components/common/highlight";
+
+const { content, language, lineNumbers, codeFolding, highlightWhitespace } =
+  defineProps<{
+    content: string;
+    language: string;
+    lineNumbers: boolean;
+    codeFolding: boolean;
+    highlightWhitespace: boolean;
+  }>();
 
 const container = ref<HTMLElement | undefined>(undefined);
 let view: EditorView | undefined = undefined;
@@ -35,7 +36,7 @@ let view: EditorView | undefined = undefined;
 function createEditor() {
   if (container.value === undefined) return;
 
-  const languageSupport = getLanguageSupport(props.language);
+  const languageSupport = getLanguageSupport(language);
   const extensions: Extension[] = [
     EditorState.readOnly.of(true),
     EditorView.lineWrapping,
@@ -87,20 +88,20 @@ function createEditor() {
         border: "none",
       },
       ".cm-activeLine": {
-        backgroundColor: "rgba(0, 0, 0, 0.3) !important",
+        backgroundColor: "var(--color-surface-hover) !important",
       },
       ".cm-activeLineGutter": {
-        backgroundColor: "rgba(0, 0, 0, 0.3) !important",
+        backgroundColor: "var(--color-surface-hover) !important",
       },
       ".cm-highlightSpace": {
         backgroundImage:
-          "radial-gradient(circle at 50% 55%, #94a3b8 30%, transparent 32%)",
+          "radial-gradient(circle at 50% 55%, var(--color-fg-muted) 30%, transparent 32%)",
       },
       ".cm-highlightTab": {
         opacity: "0.6",
       },
       ".cm-panels": {
-        backgroundColor: "var(--c-bg-subtle, #09090b)",
+        backgroundColor: "var(--color-surface-raised)",
         border: "none !important",
       },
       ".cm-panels.cm-panels-top": {
@@ -118,35 +119,29 @@ function createEditor() {
     extensions.push(languageSupport);
   }
 
-  if (props.lineNumbers) {
+  if (lineNumbers) {
     extensions.push(lineNumbersExtension());
   }
 
-  if (props.codeFolding) {
+  if (codeFolding) {
     extensions.push(codeFoldingExtension(), foldGutter());
   }
 
-  if (props.highlightWhitespace) {
+  if (highlightWhitespace) {
     extensions.push(highlightWhitespaceExtension());
   }
 
-  const isDark = document.documentElement.getAttribute("data-mode") === "dark";
-  if (isDark) {
-    extensions.push(oneDark);
-  }
-  if (!isDark) {
-    extensions.push(syntaxHighlighting(defaultHighlightStyle));
-  }
+  extensions.push(syntaxHighlighting(tokenHighlightStyle));
 
-  if (props.language === "http") {
-    extensions.push(httpBodyHighlight(isDark));
-    if (props.codeFolding) {
+  if (language === "http") {
+    extensions.push(httpBodyHighlight());
+    if (codeFolding) {
       extensions.push(httpBodyFold());
     }
   }
 
   const state = EditorState.create({
-    doc: props.content,
+    doc: content,
     extensions,
   });
 
@@ -162,7 +157,7 @@ function updateContent() {
     changes: {
       from: 0,
       to: view.state.doc.length,
-      insert: props.content,
+      insert: content,
     },
   });
 }
@@ -183,11 +178,11 @@ onUnmounted(() => {
   }
 });
 
-watch(() => props.content, updateContent);
-watch(() => props.language, recreateEditor);
-watch(() => props.lineNumbers, recreateEditor);
-watch(() => props.codeFolding, recreateEditor);
-watch(() => props.highlightWhitespace, recreateEditor);
+watch(() => content, updateContent);
+watch(() => language, recreateEditor);
+watch(() => lineNumbers, recreateEditor);
+watch(() => codeFolding, recreateEditor);
+watch(() => highlightWhitespace, recreateEditor);
 </script>
 
 <template>

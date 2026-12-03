@@ -4,16 +4,16 @@ import { javascript } from "@codemirror/lang-javascript";
 import { json } from "@codemirror/lang-json";
 import { xml } from "@codemirror/lang-xml";
 import {
-  defaultHighlightStyle,
   foldNodeProp,
   foldService,
   type LanguageSupport,
 } from "@codemirror/language";
 import { type Extension, RangeSetBuilder, StateField } from "@codemirror/state";
-import { oneDarkHighlightStyle } from "@codemirror/theme-one-dark";
 import { Decoration, type DecorationSet, EditorView } from "@codemirror/view";
-import { type Tree } from "@lezer/common";
+import { type SyntaxNode, type Tree } from "@lezer/common";
 import { type Highlighter, highlightTree } from "@lezer/highlight";
+
+import { tokenHighlightStyle } from "@/components/common/highlight";
 
 export function bodyStart(doc: string): number | undefined {
   const crlf = doc.indexOf("\r\n\r\n");
@@ -78,12 +78,11 @@ function buildDecorations(
   return builder.finish();
 }
 
-export function httpBodyHighlight(isDark: boolean): Extension {
-  const highlighter = isDark ? oneDarkHighlightStyle : defaultHighlightStyle;
+export function httpBodyHighlight(): Extension {
   return [
     bodyParseField,
     EditorView.decorations.compute([bodyParseField], (state) =>
-      buildDecorations(state.field(bodyParseField), highlighter),
+      buildDecorations(state.field(bodyParseField), tokenHighlightStyle),
     ),
   ];
 }
@@ -98,8 +97,7 @@ export function httpBodyFold(): Extension {
       const relStart = lineStart - parse.start;
       const relEnd = Math.min(lineEnd - parse.start, parse.tree.length);
 
-      let cur: ReturnType<Tree["resolveInner"]> | undefined =
-        parse.tree.resolveInner(relEnd, 1);
+      let cur: SyntaxNode | undefined = parse.tree.resolveInner(relEnd, 1);
       while (cur !== undefined) {
         if (cur.to > relEnd && cur.from <= relEnd) {
           const prop = cur.type.prop(foldNodeProp);

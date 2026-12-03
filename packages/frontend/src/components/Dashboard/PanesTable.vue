@@ -10,10 +10,6 @@ import { useTable } from "./useTable";
 const { filters, panes, getInputLabel, togglePane, getWorkflowStatus } =
   useTable();
 
-defineProps<{
-  search: string;
-}>();
-
 const emit = defineEmits<{
   edit: [pane: Pane];
 }>();
@@ -44,14 +40,14 @@ const getShortLocationLabel = (location: PaneLocation): string => {
     scroll-height="flex"
     striped-rows
     size="small"
-    class="flex-1 overflow-auto"
+    class="flex-1 overflow-auto [&_th]:border-t-0!"
     removable-sort
     selection-mode="single"
     @row-click="onRowClick"
   >
     <template #empty>
       <div class="flex justify-center items-center h-32">
-        <span class="text-surface-400">No panes found</span>
+        <span class="text-fg-subtle">No panes found</span>
       </div>
     </template>
 
@@ -69,10 +65,10 @@ const getShortLocationLabel = (location: PaneLocation): string => {
     <Column field="name" header="Name" sortable class="min-w-48">
       <template #body="{ data }">
         <div class="py-1">
-          <div class="font-medium text-surface-100">{{ data.name }}</div>
+          <div class="font-medium text-fg-strong">{{ data.name }}</div>
           <div
             v-if="data.description"
-            class="text-xs text-surface-400 truncate max-w-sm mt-0.5"
+            class="text-caption text-fg-subtle truncate max-w-sm mt-0.5"
           >
             {{ data.description }}
           </div>
@@ -101,13 +97,13 @@ const getShortLocationLabel = (location: PaneLocation): string => {
         <div class="flex items-center gap-2">
           <i
             :class="[
-              'fas text-surface-400 text-xs',
+              'fas text-fg-subtle text-caption',
               data.input.startsWith('request')
                 ? 'fa-arrow-up'
                 : 'fa-arrow-down',
             ]"
           />
-          <span class="text-sm text-surface-200">
+          <span class="text-caption text-fg-default">
             {{ getInputLabel(data.input) }}
           </span>
         </div>
@@ -120,13 +116,13 @@ const getShortLocationLabel = (location: PaneLocation): string => {
           <span
             v-for="loc in data.locations.slice(0, 3)"
             :key="loc"
-            class="px-2 py-0.5 text-xs rounded bg-surface-600 text-surface-200"
+            class="px-2 py-0.5 text-caption rounded bg-fill-neutral text-fg-default"
           >
             {{ getShortLocationLabel(loc) }}
           </span>
           <span
             v-if="data.locations.length > 3"
-            class="px-2 py-0.5 text-xs rounded bg-surface-700 text-surface-400"
+            class="px-2 py-0.5 text-caption rounded bg-surface-selected text-fg-subtle"
           >
             +{{ data.locations.length - 3 }}
           </span>
@@ -142,15 +138,15 @@ const getShortLocationLabel = (location: PaneLocation): string => {
         >
           <i
             v-if="getWorkflowStatus(data)?.status === 'missing'"
-            class="fas fa-exclamation-triangle text-amber-500 text-xs"
+            class="fas fa-exclamation-triangle text-fg-warn text-caption"
             :title="`Workflow not found: ${getWorkflowStatus(data)?.workflowId}`"
           />
-          <i v-else class="fas fa-diagram-project text-surface-500 text-xs" />
-          <span class="text-sm text-surface-300 truncate max-w-32">
+          <i v-else class="fas fa-diagram-project text-fg-muted text-caption" />
+          <span class="text-caption text-fg-default truncate max-w-32">
             {{ getWorkflowStatus(data)?.workflowName ?? "Loading..." }}
           </span>
         </div>
-        <span v-else class="text-sm text-surface-500">-</span>
+        <span v-else class="text-caption text-fg-muted">-</span>
       </template>
     </Column>
 
@@ -158,11 +154,11 @@ const getShortLocationLabel = (location: PaneLocation): string => {
       <template #body="{ data }">
         <code
           v-if="data.httpql"
-          class="text-xs font-mono text-surface-400 bg-surface-700 px-2 py-0.5 rounded truncate block max-w-48"
+          class="text-caption font-mono text-fg-subtle bg-surface-selected px-2 py-0.5 rounded truncate block max-w-48"
         >
           {{ data.httpql }}
         </code>
-        <span v-else class="text-sm text-surface-600">No filter</span>
+        <span v-else class="text-caption text-fg-muted">No filter</span>
       </template>
     </Column>
   </DataTable>
