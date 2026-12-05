@@ -9,7 +9,11 @@ import { useViewMode } from "./useViewMode";
 import { usePanesStore } from "@/stores/panes";
 import type { FrontendSDK } from "@/types";
 
-const { paneId, sdk, response } = defineProps<{
+const {
+  paneId = undefined,
+  sdk,
+  response,
+} = defineProps<{
   paneId?: string;
   sdk: API;
   response: ResponseFull;
@@ -29,7 +33,7 @@ const pane = computed(() => {
 </script>
 
 <template>
-  <div class="h-full w-full flex flex-col bg-surface-800 text-surface-100">
+  <div class="h-full w-full flex flex-col bg-surface-raised text-fg-strong">
     <div
       v-if="state.type === 'Loading'"
       class="h-full flex items-center justify-center"
@@ -41,8 +45,8 @@ const pane = computed(() => {
       v-else-if="state.type === 'Failed'"
       class="h-full flex flex-col items-center justify-center p-4 text-center"
     >
-      <i class="fas fa-exclamation-triangle text-3xl text-amber-500 mb-3" />
-      <p class="text-surface-300 text-sm max-w-md">{{ state.error }}</p>
+      <i class="fas fa-exclamation-triangle icon-message text-fg-warn mb-3" />
+      <p class="text-fg-default text-caption max-w-md">{{ state.error }}</p>
     </div>
 
     <div v-else-if="state.type === 'Success'" class="h-full w-full">

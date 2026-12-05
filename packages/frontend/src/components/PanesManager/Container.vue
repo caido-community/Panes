@@ -50,11 +50,11 @@ const showImportDialog = ref(false);
           @select="selectPane"
           @create="startCreate"
         />
-        <div class="p-3 border-t border-surface-700 flex gap-2">
+        <div class="p-3 border-t border-line-subtle flex gap-2">
           <Button
             label="Export"
             icon="fas fa-download"
-            severity="secondary"
+            severity="contrast"
             outlined
             size="small"
             class="flex-1"
@@ -63,7 +63,7 @@ const showImportDialog = ref(false);
           <Button
             label="Import"
             icon="fas fa-upload"
-            severity="secondary"
+            severity="contrast"
             outlined
             size="small"
             class="flex-1"

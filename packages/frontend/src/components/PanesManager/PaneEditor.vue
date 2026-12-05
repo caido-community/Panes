@@ -25,7 +25,16 @@ const canFold = computed(
   () => form.value.lineNumbers && isFoldableLanguage(form.value.language),
 );
 
-defineProps<{
+const {
+  isCreating,
+  canSave,
+  inputOptions,
+  locationOptions,
+  transformationOptions,
+  scopeOptions,
+  workflowOptions,
+  workflowsLoading,
+} = defineProps<{
   isCreating: boolean;
   canSave: boolean;
   inputOptions: {
@@ -87,11 +96,11 @@ const languageOptions = [
 <template>
   <div class="h-full flex flex-col p-4 gap-4 overflow-auto">
     <div class="flex items-center justify-between">
-      <h3 class="text-lg font-semibold">
+      <h3 class="text-heading font-bold">
         {{ isCreating ? "Create New Pane" : "Edit Pane" }}
       </h3>
       <div class="flex items-center gap-2">
-        <label class="text-sm text-surface-300">Enabled</label>
+        <label class="text-caption text-fg-default">Enabled</label>
         <ToggleSwitch
           :model-value="form.enabled"
           @update:model-value="updateField('enabled', $event)"
@@ -101,7 +110,7 @@ const languageOptions = [
 
     <div class="grid grid-cols-2 gap-4">
       <div class="space-y-2">
-        <label class="text-sm font-medium">Name *</label>
+        <label class="text-caption font-medium">Name *</label>
         <InputText
           :model-value="form.name"
           placeholder="e.g., JQ JSON Viewer"
@@ -111,7 +120,7 @@ const languageOptions = [
       </div>
 
       <div class="space-y-2">
-        <label class="text-sm font-medium">Tab Name *</label>
+        <label class="text-caption font-medium">Tab Name *</label>
         <InputText
           :model-value="form.tabName"
           placeholder="e.g., JQ"
@@ -119,14 +128,14 @@ const languageOptions = [
           maxlength="15"
           @update:model-value="updateField('tabName', $event)"
         />
-        <p class="text-xs text-surface-400">
+        <p class="text-caption text-fg-subtle">
           Short name shown in view mode tab
         </p>
       </div>
     </div>
 
     <div class="space-y-2">
-      <label class="text-sm font-medium">Description</label>
+      <label class="text-caption font-medium">Description</label>
       <InputText
         :model-value="form.description"
         placeholder="Optional description"
@@ -136,7 +145,7 @@ const languageOptions = [
     </div>
 
     <div class="space-y-2">
-      <label class="text-sm font-medium">Scope *</label>
+      <label class="text-caption font-medium">Scope *</label>
       <SelectButton
         :model-value="form.scope"
         :options="scopeOptions"
@@ -145,14 +154,14 @@ const languageOptions = [
         class="w-full"
         @update:model-value="updateField('scope', $event)"
       />
-      <p class="text-xs text-surface-400">
+      <p class="text-caption text-fg-subtle">
         Global panes are available across all projects. Project panes are only
         available in the current project.
       </p>
     </div>
 
     <div class="space-y-2">
-      <label class="text-sm font-medium">Input Source *</label>
+      <label class="text-caption font-medium">Input Source *</label>
       <Select
         :model-value="form.input"
         :options="inputOptions"
@@ -167,20 +176,20 @@ const languageOptions = [
     </div>
 
     <div class="space-y-2">
-      <label class="text-sm font-medium">HTTPQL Filter</label>
+      <label class="text-caption font-medium">HTTPQL Filter</label>
       <InputText
         :model-value="form.httpql"
         placeholder='e.g., resp.raw.cont:"application/json"'
-        class="w-full font-mono text-sm"
+        class="w-full font-mono text-caption"
         @update:model-value="updateField('httpql', $event)"
       />
-      <p class="text-xs text-surface-400">
+      <p class="text-caption text-fg-subtle">
         Only apply this pane when request matches the filter
       </p>
     </div>
 
     <div class="space-y-2">
-      <label class="text-sm font-medium">Locations *</label>
+      <label class="text-caption font-medium">Locations *</label>
       <div class="flex flex-wrap gap-2">
         <div
           v-for="option in locationOptions"
@@ -193,7 +202,7 @@ const languageOptions = [
             @update:model-value="toggleLocation(option.value)"
           />
           <label
-            class="text-sm cursor-pointer"
+            class="text-caption cursor-pointer"
             @click="toggleLocation(option.value)"
           >
             {{ option.label }}
@@ -202,8 +211,8 @@ const languageOptions = [
       </div>
     </div>
 
-    <div class="space-y-3 border border-surface-700 rounded p-4">
-      <label class="text-sm font-medium">Transformation *</label>
+    <div class="space-y-3 border border-line-subtle rounded p-4">
+      <label class="text-caption font-medium">Transformation *</label>
       <SelectButton
         :model-value="form.transformationType"
         :options="transformationOptions"
@@ -215,66 +224,64 @@ const languageOptions = [
 
       <div v-if="form.transformationType === 'command'" class="space-y-3">
         <div class="space-y-2">
-          <label class="text-sm">Command *</label>
+          <label class="text-caption">Command *</label>
           <Textarea
             :model-value="form.command"
             placeholder='echo "{{input}}" | jq .'
-            class="w-full font-mono text-sm"
+            class="w-full font-mono text-caption"
             rows="3"
             @update:model-value="updateField('command', $event)"
           />
-          <details class="text-xs">
+          <details class="text-caption">
             <summary
-              class="text-surface-400 cursor-pointer hover:text-surface-300 mb-1"
+              class="text-fg-subtle cursor-pointer hover:text-fg-default mb-1"
             >
               Available variables
             </summary>
-            <div class="mt-2 p-2 bg-surface-800 rounded space-y-1">
-              <div class="font-mono text-xs">
+            <div class="mt-2 p-2 bg-surface-raised rounded space-y-1">
+              <div class="font-mono text-caption">
                 <div>
-                  <code v-pre class="text-primary-400">{{ input }}</code
+                  <code v-pre class="text-fg-primary">{{ input }}</code
                   >: The extracted input data
                 </div>
                 <div>
-                  <code v-pre class="text-primary-400">{{ requestId }}</code
+                  <code v-pre class="text-fg-primary">{{ requestId }}</code
                   >: Request ID
                 </div>
                 <div>
-                  <code v-pre class="text-primary-400">{{ host }}</code
+                  <code v-pre class="text-fg-primary">{{ host }}</code
                   >: Request host
                 </div>
                 <div>
-                  <code v-pre class="text-primary-400">{{ port }}</code
+                  <code v-pre class="text-fg-primary">{{ port }}</code
                   >: Request port
                 </div>
                 <div>
-                  <code v-pre class="text-primary-400">{{ path }}</code
+                  <code v-pre class="text-fg-primary">{{ path }}</code
                   >: Request path
                 </div>
                 <div>
-                  <code v-pre class="text-primary-400">{{ method }}</code
+                  <code v-pre class="text-fg-primary">{{ method }}</code
                   >: HTTP method
                 </div>
                 <div>
-                  <code v-pre class="text-primary-400">{{ url }}</code
+                  <code v-pre class="text-fg-primary">{{ url }}</code
                   >: Full request URL
                 </div>
                 <div>
-                  <code v-pre class="text-primary-400">{{ scheme }}</code
+                  <code v-pre class="text-fg-primary">{{ scheme }}</code
                   >: URL scheme (http/https)
                 </div>
                 <div>
-                  <code v-pre class="text-primary-400">{{ query }}</code
+                  <code v-pre class="text-fg-primary">{{ query }}</code
                   >: Query string
                 </div>
                 <div>
-                  <code v-pre class="text-primary-400">{{ responseCode }}</code
+                  <code v-pre class="text-fg-primary">{{ responseCode }}</code
                   >: Response status code (if available)
                 </div>
                 <div>
-                  <code v-pre class="text-primary-400">{{
-                    responseLength
-                  }}</code
+                  <code v-pre class="text-fg-primary">{{ responseLength }}</code
                   >: Response body length (if available)
                 </div>
               </div>
@@ -283,7 +290,7 @@ const languageOptions = [
         </div>
 
         <div class="space-y-2">
-          <label class="text-sm">Timeout (seconds)</label>
+          <label class="text-caption">Timeout (seconds)</label>
           <InputNumber
             :model-value="form.timeout"
             :min="1"
@@ -295,26 +302,26 @@ const languageOptions = [
 
         <div class="grid grid-cols-2 gap-4">
           <div class="space-y-2">
-            <label class="text-sm">Shell Path</label>
+            <label class="text-caption">Shell Path</label>
             <InputText
               :model-value="form.shell"
               placeholder="Leave empty for system default"
-              class="w-full font-mono text-sm"
+              class="w-full font-mono text-caption"
               @update:model-value="updateField('shell', $event)"
             />
           </div>
 
           <div class="space-y-2">
-            <label class="text-sm">Shell Config</label>
+            <label class="text-caption">Shell Config</label>
             <InputText
               :model-value="form.shellConfig"
               placeholder="e.g., ~/.bashrc or ~/.zshrc"
-              class="w-full font-mono text-sm"
+              class="w-full font-mono text-caption"
               @update:model-value="updateField('shellConfig', $event)"
             />
           </div>
         </div>
-        <p class="text-xs text-surface-400">
+        <p class="text-caption text-fg-subtle">
           Shell is auto-detected based on your OS. Defaults: Linux/macOS:
           /bin/bash, macOS: /bin/zsh, Windows: powershell.exe
         </p>
@@ -322,41 +329,41 @@ const languageOptions = [
 
       <div v-else-if="form.transformationType === 'script'" class="space-y-3">
         <div class="space-y-2">
-          <label class="text-sm">Script *</label>
+          <label class="text-caption">Script *</label>
           <ScriptEditor
             :model-value="form.script"
             @update:model-value="updateField('script', $event)"
           />
-          <p class="text-xs text-surface-400">
+          <p class="text-caption text-fg-subtle">
             JavaScript that returns the transformed string (async and
-            <code class="text-primary-400">await</code> are supported). Runs in
-            a background Web Worker with network access, so only use scripts you
+            <code class="text-fg-primary">await</code> are supported). Runs in a
+            background Web Worker with network access, so only use scripts you
             trust.
           </p>
-          <details class="text-xs">
+          <details class="text-caption">
             <summary
-              class="text-surface-400 cursor-pointer hover:text-surface-300 mb-1"
+              class="text-fg-subtle cursor-pointer hover:text-fg-default mb-1"
             >
               Available variables
             </summary>
-            <div class="mt-2 p-2 bg-surface-800 rounded font-mono space-y-1">
+            <div class="mt-2 p-2 bg-surface-raised rounded font-mono space-y-1">
               <div>
-                <code class="text-primary-400">input</code>: the extracted input
+                <code class="text-fg-primary">input</code>: the extracted input
                 data (string)
               </div>
               <div>
-                <code class="text-primary-400">requestId</code>,
-                <code class="text-primary-400">host</code>,
-                <code class="text-primary-400">port</code>,
-                <code class="text-primary-400">path</code>,
-                <code class="text-primary-400">method</code>,
-                <code class="text-primary-400">url</code>,
-                <code class="text-primary-400">scheme</code>,
-                <code class="text-primary-400">query</code>
+                <code class="text-fg-primary">requestId</code>,
+                <code class="text-fg-primary">host</code>,
+                <code class="text-fg-primary">port</code>,
+                <code class="text-fg-primary">path</code>,
+                <code class="text-fg-primary">method</code>,
+                <code class="text-fg-primary">url</code>,
+                <code class="text-fg-primary">scheme</code>,
+                <code class="text-fg-primary">query</code>
               </div>
               <div>
-                <code class="text-primary-400">responseCode</code>,
-                <code class="text-primary-400">responseLength</code> (available
+                <code class="text-fg-primary">responseCode</code>,
+                <code class="text-fg-primary">responseLength</code> (available
                 when there is a response)
               </div>
             </div>
@@ -364,7 +371,7 @@ const languageOptions = [
         </div>
 
         <div class="space-y-2">
-          <label class="text-sm">Timeout (seconds)</label>
+          <label class="text-caption">Timeout (seconds)</label>
           <InputNumber
             :model-value="form.timeout"
             :min="1"
@@ -376,7 +383,7 @@ const languageOptions = [
       </div>
 
       <div v-else class="space-y-2">
-        <label class="text-sm">Convert Workflow *</label>
+        <label class="text-caption">Convert Workflow *</label>
         <Select
           :model-value="form.workflowId"
           :options="workflowOptions"
@@ -391,31 +398,33 @@ const languageOptions = [
         />
         <p
           v-if="workflowOptions.length === 0 && !workflowsLoading"
-          class="text-xs text-amber-400"
+          class="text-caption text-fg-warn"
         >
           No Convert workflows found. Create one in Caido first.
         </p>
-        <p v-else class="text-xs text-surface-400">
+        <p v-else class="text-caption text-fg-subtle">
           Select a Convert workflow to transform the input
         </p>
       </div>
     </div>
 
-    <div class="space-y-3 border border-surface-700 rounded p-4">
+    <div class="space-y-3 border border-line-subtle rounded p-4">
       <div class="flex items-center gap-2">
         <Checkbox
           :model-value="form.codeBlock"
           binary
           @update:model-value="updateField('codeBlock', $event)"
         />
-        <label class="text-sm font-medium cursor-pointer">Code Block</label>
+        <label class="text-caption font-medium cursor-pointer"
+          >Code Block</label
+        >
       </div>
-      <p class="text-xs text-surface-400">
+      <p class="text-caption text-fg-subtle">
         Enable syntax highlighting for the output
       </p>
 
       <div v-if="form.codeBlock" class="space-y-2">
-        <label class="text-sm font-medium">Language *</label>
+        <label class="text-caption font-medium">Language *</label>
         <Select
           :model-value="form.language"
           :options="languageOptions"
@@ -433,7 +442,9 @@ const languageOptions = [
           binary
           @update:model-value="updateField('lineNumbers', $event)"
         />
-        <label class="text-sm font-medium cursor-pointer">Line Numbers</label>
+        <label class="text-caption font-medium cursor-pointer"
+          >Line Numbers</label
+        >
       </div>
 
       <div v-if="form.codeBlock" class="flex items-center gap-2">
@@ -444,16 +455,16 @@ const languageOptions = [
           @update:model-value="updateField('codeFolding', $event)"
         />
         <label
-          class="text-sm font-medium cursor-pointer"
-          :class="{ 'text-surface-500': !canFold }"
+          class="text-caption font-medium cursor-pointer"
+          :class="{ 'text-fg-muted': !canFold }"
           >Code Folding</label
         >
-        <span v-if="!form.lineNumbers" class="text-xs text-surface-400"
+        <span v-if="!form.lineNumbers" class="text-caption text-fg-subtle"
           >Enable line numbers first</span
         >
         <span
           v-else-if="!isFoldableLanguage(form.language)"
-          class="text-xs text-surface-400"
+          class="text-caption text-fg-subtle"
           >Not available for this language</span
         >
       </div>
@@ -464,7 +475,7 @@ const languageOptions = [
           binary
           @update:model-value="updateField('highlightWhitespace', $event)"
         />
-        <label class="text-sm font-medium cursor-pointer"
+        <label class="text-caption font-medium cursor-pointer"
           >Highlight Whitespace</label
         >
       </div>
@@ -473,7 +484,7 @@ const languageOptions = [
     <div class="flex-1" />
 
     <div
-      class="flex items-center justify-between pt-4 border-t border-surface-700"
+      class="flex items-center justify-between pt-4 border-t border-line-subtle"
     >
       <div class="flex items-center gap-4">
         <Button
@@ -486,7 +497,7 @@ const languageOptions = [
           @click="emit('delete')"
         />
         <div class="flex items-center gap-2">
-          <span class="text-sm text-surface-400">Dev Mode</span>
+          <span class="text-caption text-fg-subtle">Dev Mode</span>
           <ToggleSwitch
             :model-value="form.devMode"
             @update:model-value="updateField('devMode', $event)"
@@ -497,7 +508,7 @@ const languageOptions = [
       <div class="flex gap-2">
         <Button
           label="Cancel"
-          severity="secondary"
+          severity="contrast"
           outlined
           size="small"
           @click="emit('cancel')"

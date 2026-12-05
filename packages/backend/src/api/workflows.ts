@@ -1,4 +1,4 @@
-import { spawn } from "child_process";
+import { type ChildProcess, spawn } from "child_process";
 
 import type { Result, WorkflowInfo, WorkflowValidationResult } from "shared";
 import { error, getDefaultShell, getDefaultShellConfig, ok } from "shared";
@@ -231,7 +231,7 @@ export async function validateWorkflows(
 }
 
 async function driveChild(
-  child: ReturnType<typeof spawn>,
+  child: ChildProcess,
   timeoutMs: number,
 ): Promise<string> {
   let output = "";

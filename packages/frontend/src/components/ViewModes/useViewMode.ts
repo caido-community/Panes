@@ -7,6 +7,7 @@ import { runScript } from "@/services/script";
 import { usePanesStore } from "@/stores/panes";
 import type { FrontendSDK } from "@/types";
 
+/* eslint-disable no-console, design/no-raw-color -- dev mode logs to the browser console on purpose, and console styling cannot read CSS variables */
 function devLog(pane: Pane, message: string, data?: unknown): void {
   if (pane.devMode !== true) return;
   const prefix = `%c[Pane: ${pane.name}]`;
@@ -17,6 +18,7 @@ function devLog(pane: Pane, message: string, data?: unknown): void {
     console.log(prefix, style, message);
   }
 }
+/* eslint-enable no-console, design/no-raw-color */
 
 type ViewModeState =
   | { type: "Loading" }

@@ -29,7 +29,7 @@ const {
 </script>
 
 <template>
-  <div class="p-1 bg-surface-900 flex flex-col gap-1">
+  <div class="p-1 bg-surface-page flex flex-col gap-1">
     <div class="flex gap-1 items-center">
       <div class="flex-1 flex flex-col gap-1">
         <InputGroup>
@@ -44,12 +44,12 @@ const {
             @update:model-value="onUpdateSearch"
             @keydown="onKeyDown"
           />
-          <InputGroupAddon class="!p-0 w-20 border-l-0 !text-surface-300">
-            <div v-if="count === 0" class="text-xs">No matches</div>
-            <div v-else-if="count !== 1" class="text-xs">
+          <InputGroupAddon class="!p-0 w-20 border-l-0 !text-fg-default">
+            <div v-if="count === 0" class="text-caption">No matches</div>
+            <div v-else-if="count !== 1" class="text-caption">
               {{ count }} matches
             </div>
-            <div v-else class="text-xs">1 match</div>
+            <div v-else class="text-caption">1 match</div>
           </InputGroupAddon>
         </InputGroup>
       </div>

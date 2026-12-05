@@ -6,7 +6,7 @@ import InputText from "primevue/inputtext";
 import type { Pane } from "shared";
 import { computed, ref } from "vue";
 
-const props = defineProps<{
+const { panes, selectedId, isCreating } = defineProps<{
   panes: Pane[];
   selectedId: string | undefined;
   isCreating: boolean;
@@ -20,16 +20,16 @@ const emit = defineEmits<{
 const search = ref("");
 
 const filteredPanes = computed(() => {
-  if (search.value.trim() === "") return props.panes;
+  if (search.value.trim() === "") return panes;
   const query = search.value.toLowerCase();
-  return props.panes.filter(
+  return panes.filter(
     (p) =>
       p.name.toLowerCase().includes(query) ||
       p.tabName.toLowerCase().includes(query),
   );
 });
 
-const isSelected = (id: string) => props.selectedId === id && !props.isCreating;
+const isSelected = (id: string) => selectedId === id && !isCreating;
 </script>
 
 <template>
@@ -56,7 +56,7 @@ const isSelected = (id: string) => props.selectedId === id && !props.isCreating;
     <div class="flex-1 overflow-auto space-y-1">
       <div
         v-if="isCreating"
-        class="p-2 rounded text-sm bg-primary/20 border border-primary/40 text-white font-medium"
+        class="p-2 rounded text-caption bg-surface-primary border border-line-primary text-fg-strong font-medium"
       >
         <i class="fas fa-plus mr-2" />
         New Pane
@@ -65,29 +65,29 @@ const isSelected = (id: string) => props.selectedId === id && !props.isCreating;
       <div
         v-for="pane in filteredPanes"
         :key="pane.id"
-        class="p-2 rounded text-sm cursor-pointer transition-colors"
+        class="p-2 rounded text-caption cursor-pointer transition-colors"
         :class="
           isSelected(pane.id)
-            ? 'bg-surface-600 text-white font-medium'
-            : 'text-surface-300 hover:bg-surface-700 hover:text-white'
+            ? 'bg-fill-neutral text-fg-strong font-medium'
+            : 'text-fg-default hover:bg-surface-hover hover:text-fg-strong'
         "
         @click="emit('select', pane.id)"
       >
         <div class="flex items-center gap-2">
-          <i
-            class="fas fa-circle text-[8px]"
-            :class="pane.enabled ? 'text-green-500' : 'text-surface-500'"
+          <span
+            class="inline-block size-2 shrink-0 rounded-full"
+            :class="pane.enabled ? 'bg-fill-success' : 'bg-fill-neutral'"
           />
           <span class="truncate">{{ pane.name }}</span>
         </div>
-        <div class="text-xs text-surface-400 ml-4 truncate">
+        <div class="text-caption text-fg-subtle ml-4 truncate">
           {{ pane.tabName }}
         </div>
       </div>
 
       <div
         v-if="filteredPanes.length === 0 && !isCreating"
-        class="text-center text-surface-400 text-sm py-4"
+        class="text-center text-fg-subtle text-caption py-4"
       >
         No panes found
       </div>

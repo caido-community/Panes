@@ -7,16 +7,14 @@ import {
   indentWithTab,
 } from "@codemirror/commands";
 import { javascript } from "@codemirror/lang-javascript";
-import {
-  defaultHighlightStyle,
-  syntaxHighlighting,
-} from "@codemirror/language";
+import { syntaxHighlighting } from "@codemirror/language";
 import { EditorState, type Extension } from "@codemirror/state";
-import { oneDark } from "@codemirror/theme-one-dark";
 import { EditorView, keymap, lineNumbers } from "@codemirror/view";
 import { onMounted, onUnmounted, ref, watch } from "vue";
 
-const props = defineProps<{ modelValue: string }>();
+import { tokenHighlightStyle } from "@/components/common/highlight";
+
+const { modelValue } = defineProps<{ modelValue: string }>();
 const emit = defineEmits<{ "update:modelValue": [value: string] }>();
 
 const container = ref<HTMLElement | undefined>(undefined);
@@ -25,12 +23,12 @@ let view: EditorView | undefined = undefined;
 function createEditor() {
   if (container.value === undefined) return;
 
-  const isDark = document.documentElement.getAttribute("data-mode") === "dark";
   const extensions: Extension[] = [
     lineNumbers(),
     history(),
     javascript(),
     autocompletion(),
+    syntaxHighlighting(tokenHighlightStyle),
     EditorView.lineWrapping,
     keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
     EditorView.updateListener.of((update) => {
@@ -53,11 +51,9 @@ function createEditor() {
       ".cm-gutters": { backgroundColor: "transparent", border: "none" },
     }),
   ];
-  if (isDark) extensions.push(oneDark);
-  if (!isDark) extensions.push(syntaxHighlighting(defaultHighlightStyle));
 
   view = new EditorView({
-    state: EditorState.create({ doc: props.modelValue, extensions }),
+    state: EditorState.create({ doc: modelValue, extensions }),
     parent: container.value,
   });
 }
@@ -69,7 +65,7 @@ onUnmounted(() => {
 });
 
 watch(
-  () => props.modelValue,
+  () => modelValue,
   (value) => {
     if (view === undefined) return;
     if (value === view.state.doc.toString()) return;
@@ -83,6 +79,6 @@ watch(
 <template>
   <div
     ref="container"
-    class="border border-surface-700 rounded overflow-hidden"
+    class="border border-line-subtle rounded overflow-hidden"
   />
 </template>

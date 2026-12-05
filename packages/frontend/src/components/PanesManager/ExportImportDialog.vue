@@ -11,7 +11,7 @@ import { computed, ref } from "vue";
 import { useSDK } from "@/plugins/sdk";
 import { usePanesStore } from "@/stores/panes";
 
-const props = defineProps<{
+const { visible, mode } = defineProps<{
   visible: boolean;
   mode: "export" | "import";
 }>();
@@ -31,12 +31,12 @@ const importing = ref(false);
 const exporting = ref(false);
 
 const dialogVisible = computed({
-  get: () => props.visible,
+  get: () => visible,
   set: (value) => emit("update:visible", value),
 });
 
 const title = computed(() =>
-  props.mode === "export" ? "Export Panes" : "Import Panes",
+  mode === "export" ? "Export Panes" : "Import Panes",
 );
 
 const allSelected = computed(
@@ -156,23 +156,23 @@ const closeDialog = () => {
     v-model:visible="dialogVisible"
     :header="title"
     modal
-    class="w-[500px]"
+    class="w-125"
     @hide="closeDialog"
   >
     <div v-if="mode === 'export'" class="space-y-4">
-      <p class="text-sm text-surface-300">
+      <p class="text-caption text-fg-default">
         Select panes to export. Leave all unchecked to export all panes.
       </p>
 
       <div class="space-y-2">
-        <div class="flex items-center gap-2 pb-2 border-b border-surface-700">
+        <div class="flex items-center gap-2 pb-2 border-b border-line-subtle">
           <Checkbox
             :model-value="allSelected"
             binary
             @update:model-value="toggleSelectAll"
           />
           <label
-            class="text-sm font-medium cursor-pointer"
+            class="text-caption font-medium cursor-pointer"
             @click="toggleSelectAll"
           >
             Select All ({{ store.panes.length }})
@@ -183,7 +183,7 @@ const closeDialog = () => {
           <div
             v-for="pane in store.panes"
             :key="pane.id"
-            class="flex items-center gap-2 p-2 rounded hover:bg-surface-700"
+            class="flex items-center gap-2 p-2 rounded hover:bg-surface-hover"
           >
             <Checkbox
               :model-value="isPaneSelected(pane)"
@@ -192,27 +192,27 @@ const closeDialog = () => {
             />
             <div class="flex-1">
               <div class="flex items-center gap-2">
-                <div class="text-sm">{{ pane.name }}</div>
+                <div class="text-caption">{{ pane.name }}</div>
                 <Tag
                   :value="pane.scope === 'global' ? 'Global' : 'Project'"
                   :severity="pane.scope === 'global' ? 'info' : 'secondary'"
-                  class="text-xs"
+                  class="text-caption"
                 />
               </div>
-              <div class="text-xs text-surface-400">{{ pane.tabName }}</div>
+              <div class="text-caption text-fg-subtle">{{ pane.tabName }}</div>
             </div>
-            <i
-              class="fas fa-circle text-[8px]"
-              :class="pane.enabled ? 'text-green-500' : 'text-surface-500'"
+            <span
+              class="inline-block size-2 shrink-0 rounded-full"
+              :class="pane.enabled ? 'bg-fill-success' : 'bg-fill-neutral'"
             />
           </div>
         </div>
       </div>
 
-      <div class="flex justify-end gap-2 pt-4 border-t border-surface-700">
+      <div class="flex justify-end gap-2 pt-4 border-t border-line-subtle">
         <Button
           label="Cancel"
-          severity="secondary"
+          severity="contrast"
           outlined
           size="small"
           @click="closeDialog"
@@ -229,7 +229,7 @@ const closeDialog = () => {
     </div>
 
     <div v-else class="space-y-4">
-      <p class="text-sm text-surface-300">
+      <p class="text-caption text-fg-default">
         Select a JSON file to import panes from.
       </p>
 
@@ -243,9 +243,9 @@ const closeDialog = () => {
       />
 
       <div v-if="importData !== undefined" class="space-y-3">
-        <div class="p-3 bg-surface-700 rounded">
-          <div class="text-sm font-medium">{{ importFileName }}</div>
-          <div class="text-xs text-surface-400">
+        <div class="p-3 bg-surface-selected rounded">
+          <div class="text-caption font-medium">{{ importFileName }}</div>
+          <div class="text-caption text-fg-subtle">
             {{ importData.panes.length }} pane(s) found
           </div>
         </div>
@@ -254,35 +254,35 @@ const closeDialog = () => {
           <div
             v-for="(pane, index) in importData.panes"
             :key="index"
-            class="flex items-center gap-2 p-2 rounded bg-surface-800"
+            class="flex items-center gap-2 p-2 rounded bg-surface-raised"
           >
-            <i class="fas fa-window-restore text-surface-400" />
+            <i class="fas fa-window-restore text-fg-subtle" />
             <div class="flex-1">
               <div class="flex items-center gap-2">
-                <div class="text-sm">{{ pane.name }}</div>
+                <div class="text-caption">{{ pane.name }}</div>
                 <Tag
                   :value="pane.scope === 'global' ? 'Global' : 'Project'"
                   :severity="pane.scope === 'global' ? 'info' : 'secondary'"
-                  class="text-xs"
+                  class="text-caption"
                 />
               </div>
-              <div class="text-xs text-surface-400">{{ pane.tabName }}</div>
+              <div class="text-caption text-fg-subtle">{{ pane.tabName }}</div>
             </div>
           </div>
         </div>
 
         <div class="flex items-center gap-2">
           <Checkbox v-model="overwriteExisting" binary />
-          <label class="text-sm text-surface-300">
+          <label class="text-caption text-fg-default">
             Overwrite existing panes with same name
           </label>
         </div>
       </div>
 
-      <div class="flex justify-end gap-2 pt-4 border-t border-surface-700">
+      <div class="flex justify-end gap-2 pt-4 border-t border-line-subtle">
         <Button
           label="Cancel"
-          severity="secondary"
+          severity="contrast"
           outlined
           size="small"
           @click="closeDialog"

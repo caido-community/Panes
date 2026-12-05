@@ -42,13 +42,14 @@ const isSectionActive = (sectionId: string) => {
   <div class="h-full flex flex-col gap-1">
     <Card
       class="h-fit"
+      pt:header:class="border-b-0!"
       pt:body:class="h-fit p-0 flex flex-col"
       pt:content:class="h-fit flex flex-col"
     >
       <template #header>
         <div class="p-4">
-          <h2 class="text-lg font-semibold">Usage</h2>
-          <p class="text-sm text-gray-400">
+          <h2 class="text-heading font-bold">Usage</h2>
+          <p class="text-caption text-fg-subtle">
             Learn how to use Panes to create and view custom transformations
           </p>
         </div>
@@ -57,7 +58,7 @@ const isSectionActive = (sectionId: string) => {
 
     <div class="flex gap-1 h-full overflow-auto">
       <Card
-        class="h-full w-[220px] flex-shrink-0"
+        class="h-full w-55 flex-shrink-0"
         pt:body:class="h-full p-0 flex flex-col"
         pt:content:class="h-full flex flex-col"
       >
@@ -66,11 +67,11 @@ const isSectionActive = (sectionId: string) => {
             <div
               v-for="section in sections"
               :key="section.id"
-              class="cursor-pointer py-2 px-3 rounded text-sm transition-colors"
+              class="cursor-pointer py-2 px-3 rounded text-caption transition-colors"
               :class="
                 isSectionActive(section.id)
-                  ? 'bg-surface-700 text-white font-medium'
-                  : 'text-surface-300 hover:bg-surface-800 hover:text-white'
+                  ? 'bg-surface-selected text-fg-strong font-medium'
+                  : 'text-fg-default hover:bg-surface-hover hover:text-fg-strong'
               "
               @click="scrollToSection(section.id)"
             >

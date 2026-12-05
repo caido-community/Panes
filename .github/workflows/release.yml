@@ -70,5 +70,4 @@ jobs:
           commit: ${{ github.sha }}
           bodyFile: ${{ runner.temp }}/release-notes.md
           artifacts: 'dist/plugin_package.zip,dist/plugin_package.zip.sig'
-          generateReleaseNotes: true
           immutableCreate: true
